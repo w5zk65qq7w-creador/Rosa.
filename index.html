@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi Diosa ✨</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: #1a0f2e; /* Fondo Rapunzel */
+            font-family: sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Linternas de fondo (sin estrellas) */
+        .lantern {
+            position: absolute;
+            width: 12px;
+            height: 18px;
+            background: #ffd700;
+            border-radius: 2px;
+            box-shadow: 0 0 10px #ffd700;
+            animation: float 15s infinite linear;
+            opacity: 0.3;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh); }
+            100% { transform: translateY(-10vh); }
+        }
+
+        /* ÁREA DE MARGEN ESTRICTA */
+        #jardin {
+            position: relative;
+            width: 85vw; /* Margen lateral amplia */
+            height: 60vh; 
+            margin-top: 70px;
+            /* Se eliminó el borde guía para que se vea limpio */
+        }
+
+        .rosa-item {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: translate(-50%, -50%); /* Centra la flor en el punto exacto */
+            animation: aparecer 0.3s ease-out forwards;
+        }
+
+        .flor { font-size: 24px; margin-bottom: 2px; }
+
+        .mensaje {
+            background: rgba(255, 255, 255, 0.95);
+            color: #4b2c5e;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: bold;
+            white-space: nowrap; /* Mantiene el texto en una línea */
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+
+        @keyframes aparecer {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        #contador {
+            position: fixed;
+            top: 20px;
+            color: #ffd700;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 100;
+        }
+
+        .boton-regalo {
+            position: fixed;
+            bottom: 40px;
+            background: #ffd700;
+            color: #4b2c5e;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+
+        #pantalla-final {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .carta-final {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            border: 4px solid #ffd700;
+            max-width: 320px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="contador">Flores: <span id="val">0</span> / 100</div>
+
+    <div id="jardin"></div>
+
+    <button class="boton-regalo" onclick="brotarFlor()">Darte una flor 🌹</button>
+
+    <div id="pantalla-final">
+        <div class="carta-final">
+            <h2 style="color: #d63384;">🌹 Para mi Diosa 🌹</h2>
+            <p id="texto-dedicatoria" style="color: #333; line-height: 1.6; font-size: 1.1rem;"></p>
+            <button class="boton-regalo" style="position:static; margin-top:20px;" onclick="location.reload()">Empezar de nuevo ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        let totalFlores = 0;
+        const jardin = document.getElementById('jardin');
+        
+        const frasesHomenaje = [
+            "Eres mi diosa", "La tesa más tesa", "Te amo demasiado", "Mi flor favorita",
+            "Eres increíble", "Mi lugar seguro", "Brillas tanto", "Eres arte",
+            "Mi orgullo", "Tan hermosa", "Eres mi luz", "Me encantas",
+            "Mi vida entera", "Un sueño real", "Única", "Diosa del mundo",
+            "Pura vida", "Valiente", "Amo tu risa", "Mi todo",
+            "Incomparable", "Radiante", "Mi paz", "Mi hogar",
+            "Inteligente", "Mi motor", "Suerte la mía", "Te admiro",
+            "Mi reina", "Perfecta", "Mi sol", "Mi tesoro",
+            "Puro amor", "Bella siempre", "Mi compañera", "Mi fuerza",
+            "Lo mejor", "Música pura", "Ojos bellos", "Mi razón",
+            "Te amo tanto", "Tesa crack", "Nuestra magia", "Mi presente",
+            "Mi futuro", "Valiosa", "Dulce", "Fuego",
+            "Imparable", "Eterna", "Bendición", "Alegría",
+            "Auténtica", "Mi mitad", "Te elijo", "Inspiración",
+            "Luz pura", "Tierna", "Mi gran amor", "Poesía",
+            "Guapa", "Gran suerte", "Mi estrella", "Linda",
+            "Amo tu ser", "Mi universo", "Especial", "Paz mental",
+            "Diosa total", "Amo estar contigo", "Un regalo", "Tesa top",
+            "Luz propia", "Calma", "Refugio", "La mejor",
+            "Mi canción", "Poderosa", "Amor bonito", "Chispa",
+            "Buena noticia", "Brillante", "Diosa de oro", "Hoy y siempre",
+            "Mi calma", "Adorada", "Tú simplemente", "Esencia",
+            "Mi corazón", "Firme", "Diosa bella", "Mi camino",
+            "Mi verdad", "Con el alma", "Tesa real", "Magia",
+            "Diosa eterna", "Gran tesoro", "Te amo mil", "Mi todo",
+            "Eres el final", "La tesa absoluta", "Mi diosa", "Te amo!"
+        ];
+
+        // Linternas de Rapunzel (Solo 10 para no saturar)
+        for(let i=0; i<10; i++) {
+            let l = document.createElement('div');
+            l.className = 'lantern';
+            l.style.left = Math.random() * 90 + 'vw';
+            l.style.animationDelay = Math.random() * 15 + 's';
+            document.body.appendChild(l);
+        }
+
+        function brotarFlor() {
+            if (totalFlores >= 100) return;
+
+            const florDiv = document.createElement('div');
+            florDiv.className = 'rosa-item';
+
+            // POSICIONAMIENTO DENTRO DE LOS LÍMITES DEL CONTENEDOR
+            // Dejamos un margen de seguridad para que el texto no se corte
+            const posX = Math.random() * 80 + 10; // De 10% a 90% del ancho del jardín
+            const posY = Math.random() * 80 + 10; // De 10% a 90% del alto del jardín
+
+            florDiv.style.left = posX + '%';
+            florDiv.style.top = posY + '%';
+
+            const tipos = ['🌹', '🌷', '🌸', '🌹'];
+            const emoji = tipos[Math.floor(Math.random() * tipos.length)];
+
+            florDiv.innerHTML = `
+                <span class="flor">${emoji}</span>
+                <div class="mensaje">${frasesHomenaje[totalFlores]}</div>
+            `;
+
+            jardin.appendChild(florDiv);
+            totalFlores++;
+            document.getElementById('val').innerText = totalFlores;
+
+            if (totalFlores === 100) {
+                setTimeout(() => {
+                    document.getElementById('pantalla-final').style.display = 'flex';
+                    document.getElementById('texto-dedicatoria').innerHTML = 
+                        "Yo sé que no te puedo dar flores pero al menos te puedo dar este mensajito y recordarte que eres una <b>diosa</b> y una <b>tesaaaaaa</b>. <br><br><b>Ti amo demasiado ❤️</b>";
+                }, 800);
+            }
+        }
+    </script>
+</body>
+</html>
